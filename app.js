@@ -23,7 +23,20 @@ const TFS = [
 ];
 const tfById = id => TFS.find(t => t.id === id);
 
+/* ペーパー口座のリセット起点: この時刻より前の売買は口座・ポジション・実現損益に含めない。
+   既定は本体スペース側で全リセットした基準バー（2026-12-04 12:00 JST）に合わせる。 */
+const DEFAULT_RESET_TS = Date.UTC(2026, 11, 4, 3, 0, 0); // 2026-12-04T03:00:00Z
+const RESET_KEY = 'btcPreviewResetTs';
+function loadResetTs(){
+  try {
+    const v = +localStorage.getItem(RESET_KEY);
+    if (v > 0) return v;
+  } catch(e) { /* localStorage が使えない環境では既定値 */ }
+  return DEFAULT_RESET_TS;
+}
+
 const state = {
+  resetTs: loadResetTs(),     // ペーパー売買の再生起点
   tf: TFS[4],                 // 既定は1時間足
   acct: 'spot',               // 'spot' | 'margin'
   lev: 2,                     // 信用レバレッジ
@@ -108,8 +121,9 @@ function crosses(bars){
   return out;
 }
 
-/* 現物ロング: ゴールデンクロスで全額買い、デッドクロスで全額売り */
-function runSpotSim(candles){
+/* 現物ロング: ゴールデンクロスで全額買い、デッドクロスで全額売り。
+   fromTs より前のバーは MA の助走としてのみ使い、売買はしない（起点でフラット開始）。 */
+function runSpotSim(candles, fromTs){
   const bars = candles.slice(-SIM_BARS);
   const off = candles.length - bars.length;
   const xs = crosses(bars);
@@ -117,6 +131,7 @@ function runSpotSim(candles){
   const trades = [];
   let lastBuyCost = 0;
   for (let i = 0; i < bars.length; i++){
+    if (bars[i].ts < fromTs) continue;
     if (xs[i] === 'golden' && btc === 0){
       const p = bars[i].c;
       lastBuyCost = cash;
@@ -149,7 +164,7 @@ function spotFigures(sim, last){
 
 /* 信用・先物: 両方向。証拠金=残高全額、想定元本=証拠金×レバレッジ。
    ロスカット価格に達したら元本全損（残高0・借金なし）で終了。 */
-function runMarginSim(candles, lev){
+function runMarginSim(candles, lev, fromTs){
   const bars = candles.slice(-SIM_BARS);
   const off = candles.length - bars.length;
   const xs = crosses(bars);
@@ -180,6 +195,7 @@ function runMarginSim(candles, lev){
     bal = nb; pos = null;
   };
   for (let i = 0; i < bars.length; i++){
+    if (bars[i].ts < fromTs) continue; // リセット起点より前は売買しない（MAの助走のみ）
     if (pos && lev > 1){
       if (pos.side === 'long' && bars[i].l <= pos.liqPrice) close(i, pos.liqPrice, true);
       else if (pos.side === 'short' && bars[i].h >= pos.liqPrice) close(i, pos.liqPrice, true);
@@ -209,7 +225,7 @@ function marginFigures(sim, last){
            cost: pos.margin, qty: pos.notional / pos.entryPrice };
 }
 function runSim(acct, candles){
-  return acct === 'spot' ? runSpotSim(candles) : runMarginSim(candles, state.lev);
+  return acct === 'spot' ? runSpotSim(candles, state.resetTs) : runMarginSim(candles, state.lev, state.resetTs);
 }
 function figures(acct, sim, last){
   return acct === 'spot' ? spotFigures(sim, last) : marginFigures(sim, last);
@@ -276,11 +292,14 @@ function renderChips(){
     const side = sim ? sim.side : null;
     chip.className = 'tf-chip' + (side === 'long' ? ' holding-long' : side === 'short' ? ' holding-short' : ' flat')
                    + (tf.id === state.tf.id ? ' selected' : '');
+    // 足別の数字は戦略評価の参考（損益率）としてのみ出す。口座の元金は口座ごとに¥100,000だけ。
     let sub = 'ノーポジション';
-    if (sim && side){
+    if (sim){
       const fig = figures(state.acct, sim, last);
-      sub = (side === 'long' ? 'ロング保有中 ' : 'ショート保有中 ') + fmtJPY(fig.equity);
-    } else if (!sim) sub = '読込中…';
+      const ret = (fig.equity - START_CASH) / START_CASH * 100;
+      sub = (side === 'long' ? 'ロング保有中' : side === 'short' ? 'ショート保有中' : 'ノーポジション')
+          + '（評価 ' + fmtPct(ret) + '）';
+    } else sub = '読込中…';
     chip.innerHTML = `<span class="chip-tf">${tf.label}足</span><span class="chip-pos">${sub}</span>`;
     chip.onclick = () => loadTF(tf);
     wrap.appendChild(chip);
@@ -635,6 +654,23 @@ async function pollTicker(){
   } catch(e) { setConn(false, '接続エラー（再試行中）'); }
 }
 
+/* ---------- 口座リセット ---------- */
+function renderResetInfo(){
+  $('resetAt').textContent = 'リセット時点: ' + fmtTime(state.resetTs) + '（これより前の売買は口座に含めません）';
+}
+function resetAccounts(){
+  state.resetTs = Date.now();
+  try { localStorage.setItem(RESET_KEY, String(state.resetTs)); } catch(e) { /* 保存できなくてもリセット自体は有効 */ }
+  state.knownTrades = new Set();
+  state.pulse = null;
+  state.loadedOnce = false;
+  refreshSim(true);
+  recomputeOverview();
+  state.loadedOnce = true;
+  renderResetInfo();
+}
+$('resetBtn').onclick = resetAccounts;
+
 /* ---------- 口座切替 / レバレッジ ---------- */
 function switchAcct(acct){
   if (state.acct === acct) return;
@@ -666,6 +702,7 @@ for (const tf of TFS){
 }
 window.addEventListener('resize', drawChart);
 (async () => {
+  renderResetInfo();
   await pollTicker();
   await loadTF(state.tf);
   recomputeOverview();

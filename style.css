@@ -130,6 +130,10 @@ body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino K
 .flow-cell{flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px; min-width:0;}
 .flow-v{font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .flow-arrow{align-self:center; color:var(--accent); font-weight:800; font-size:15px;}
+.reset-row{display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap;}
+.reset-btn{background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 14px; font-size:12px; font-weight:700; cursor:pointer;}
+.reset-btn:hover{border-color:var(--down); color:var(--down);}
+.reset-row .dim{font-size:11px;}
 .pos-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .pos-cell{background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px;}
 .pos-k{font-size:11px; color:var(--dim);}

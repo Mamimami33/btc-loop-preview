@@ -71,7 +71,7 @@
 </nav>
 
 <section class="tf-overview">
-  <div class="tf-overview-title">足ごとのポジション <span class="dim">（表示中の口座 / 保有中だけ強調表示）</span></div>
+  <div class="tf-overview-title">足ごとの戦略評価 <span class="dim">（参考情報）</span> <span class="dim">元金は口座ごとに¥100,000のみです。足は口座が使う売買タイミングの切替で、各足に別口座・別資金があるわけではありません。下記は「その足で運用した場合」の評価（損益率）です。</span></div>
   <div class="tf-chips" id="tfChips"></div>
 </section>
 
@@ -147,6 +147,10 @@
         <div class="pos-cell"><div class="pos-k">建値</div><div id="entryVal" class="pos-v">—</div></div>
         <div class="pos-cell" id="marginCell"><div class="pos-k">証拠金 / ロスカット価格</div><div id="marginVal" class="pos-v">—</div></div>
         <div class="pos-cell"><div class="pos-k">実現損益</div><div id="rpnlVal" class="pos-v">¥0</div></div>
+      </div>
+      <div class="reset-row">
+        <button id="resetBtn" class="reset-btn">口座をリセット</button>
+        <span id="resetAt" class="dim"></span>
       </div>
     </section>
 
