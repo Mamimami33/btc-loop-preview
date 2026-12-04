@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTC LOOP LIVE PREVIEW — BTC自己改善ループ 実現在プレビュー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">BTC<span>/JPY</span></div>
+    <div class="brand-text">
+      <div class="brand-title">BTC自己改善ループ <span class="dim">実現在プレビュー</span></div>
+      <div class="brand-sub">表示専用プレビュー（学習ループ本体は別スペースで稼働中）</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="paper-badge">PAPER TRADING<span>実資金は一切使いません</span></div>
+    <div class="conn"><span id="connDot" class="dot dot-wait"></span><span id="connText">接続中…</span></div>
+  </div>
+</header>
+
+<section class="tickerbar">
+  <div class="tick tick-main">
+    <div class="tick-label">BTC/JPY 現在値</div>
+    <div id="lastPrice" class="tick-price">—</div>
+    <div id="priceTime" class="tick-sub">—</div>
+  </div>
+  <div class="tick">
+    <div class="tick-label">24H 変化</div>
+    <div id="chg24" class="tick-val">—</div>
+  </div>
+  <div class="tick">
+    <div class="tick-label">24H 高値</div>
+    <div id="high24" class="tick-val up">—</div>
+  </div>
+  <div class="tick">
+    <div class="tick-label">24H 安値</div>
+    <div id="low24" class="tick-val down">—</div>
+  </div>
+  <div class="tick">
+    <div class="tick-label">24H 出来高</div>
+    <div id="vol24" class="tick-val">—</div>
+  </div>
+  <div class="tick">
+    <div class="tick-label">売気配 / 買気配</div>
+    <div id="spread" class="tick-val small">—</div>
+  </div>
+</section>
+
+<main class="layout">
+  <section class="panel chart-panel">
+    <div class="panel-head">
+      <div class="tf-tabs" id="tfTabs"></div>
+      <div class="chart-meta">
+        <span id="chartRange" class="dim"></span>
+        <span class="legend"><span class="lg lg-fast"></span>MA12 <span class="lg lg-slow"></span>MA48 <span class="lg lg-buy">▲</span>買い <span class="lg lg-sell">▼</span>売り</span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+      <div id="chartLoading" class="chart-loading">ローソク足を取得中…</div>
+    </div>
+    <div class="bars-head">直近の足（新しい順）</div>
+    <div class="bars-scroll">
+      <table class="bars-table">
+        <thead><tr><th>時刻 (JST)</th><th>始値</th><th>高値</th><th>安値</th><th>終値</th><th>変化</th><th>出来高</th></tr></thead>
+        <tbody id="barsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel pos-panel" id="posPanel">
+      <div class="panel-title">ペーパーポジション <span class="dim" id="posTf"></span></div>
+      <div class="pos-status-row">
+        <span id="posStatus" class="status-pill flat">ノーポジション</span>
+        <span id="posSince" class="dim"></span>
+      </div>
+      <div class="equity-label">評価額（合計）</div>
+      <div id="equity" class="equity">¥100,000</div>
+      <div id="equityChg" class="equity-chg">開始資金 ¥100,000</div>
+      <div class="pos-grid">
+        <div class="pos-cell"><div class="pos-k">現金</div><div id="cashVal" class="pos-v">¥100,000</div></div>
+        <div class="pos-cell"><div class="pos-k">BTC評価額</div><div id="btcVal" class="pos-v">¥0</div></div>
+        <div class="pos-cell"><div class="pos-k">保有BTC</div><div id="btcAmt" class="pos-v">0.000000</div></div>
+        <div class="pos-cell"><div class="pos-k">建値</div><div id="entryVal" class="pos-v">—</div></div>
+        <div class="pos-cell"><div class="pos-k">含み損益</div><div id="upnlVal" class="pos-v">—</div></div>
+        <div class="pos-cell"><div class="pos-k">実現損益</div><div id="rpnlVal" class="pos-v">¥0</div></div>
+      </div>
+      <div class="strat-note">戦略: MAクロス（MA12 / MA48）・全額売買・手数料 0.12%/回（シミュレーション）<br>表示中の足の確定足で判定します。</div>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="panel-title">売買ログ <span class="dim">（シミュレーション）</span></div>
+      <ul id="tradeLog" class="trade-log"><li class="dim">まだ売買はありません</li></ul>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  このページは表示専用のプレビューです。価格は bitbank 公開API からブラウザが直接取得しています（ポーリングはページを開いている間だけ）。売買はすべて架空のペーパーシミュレーションで、実際の注文・実資金の移動は一切ありません。
+</footer>
+
+<div id="toasts" class="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

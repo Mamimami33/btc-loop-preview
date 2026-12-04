@@ -1,0 +1,113 @@
+:root{
+  --bg:#0b0e11; --panel:#12161c; --panel2:#171c24; --border:#232a35;
+  --text:#e8ecf1; --dim:#8a94a3; --up:#26a69a; --down:#ef5350;
+  --accent:#f0b90b; --fast:#ff9800; --slow:#42a5f5;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; font-size:14px;}
+.dim{color:var(--dim); font-weight:normal;}
+.up{color:var(--up)!important;} .down{color:var(--down)!important;}
+
+/* top bar */
+.topbar{display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;}
+.brand{display:flex; align-items:center; gap:12px;}
+.logo{font-size:26px; font-weight:800; letter-spacing:.5px; color:var(--text);}
+.logo span{color:var(--accent);}
+.brand-title{font-size:15px; font-weight:700;}
+.brand-sub{font-size:11px; color:var(--dim);}
+.topbar-right{display:flex; align-items:center; gap:14px;}
+.paper-badge{border:1px solid var(--accent); color:var(--accent); border-radius:6px; padding:4px 10px; font-weight:800; font-size:13px; text-align:center; line-height:1.25; animation:badgePulse 2.4s ease-in-out infinite;}
+.paper-badge span{display:block; font-size:10px; font-weight:600;}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(240,185,11,.0);}50%{box-shadow:0 0 0 5px rgba(240,185,11,.12);}}
+.conn{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--dim);}
+.dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+.dot-ok{background:var(--up); box-shadow:0 0 6px var(--up);}
+.dot-wait{background:var(--accent);}
+.dot-err{background:var(--down);}
+
+/* ticker */
+.tickerbar{display:flex; gap:0; background:var(--panel); border-bottom:1px solid var(--border); overflow-x:auto;}
+.tick{padding:8px 16px; border-right:1px solid var(--border); min-width:130px;}
+.tick-main{min-width:230px;}
+.tick-label{font-size:11px; color:var(--dim); margin-bottom:2px;}
+.tick-price{font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; padding:0 6px; border-radius:6px; transition:color .2s;}
+.tick-price.flash-up{animation:flashUp .7s ease-out;}
+.tick-price.flash-down{animation:flashDown .7s ease-out;}
+@keyframes flashUp{0%{background:rgba(38,166,154,.35); color:var(--up);}100%{background:transparent;}}
+@keyframes flashDown{0%{background:rgba(239,83,80,.35); color:var(--down);}100%{background:transparent;}}
+.tick-sub{font-size:11px; color:var(--dim);}
+.tick-val{font-size:17px; font-weight:700; font-variant-numeric:tabular-nums;}
+.tick-val.small{font-size:13px;}
+
+/* layout */
+.layout{display:grid; grid-template-columns:1fr 340px; gap:12px; padding:12px 16px; align-items:start;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}}
+.panel{background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px;}
+.panel-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
+.panel-title{font-size:14px; font-weight:700; margin-bottom:10px;}
+
+/* timeframe tabs */
+.tf-tabs{display:flex; gap:4px; flex-wrap:wrap;}
+.tf-tab{background:var(--panel2); color:var(--dim); border:1px solid var(--border); border-radius:5px; padding:5px 11px; font-size:13px; cursor:pointer; font-weight:600;}
+.tf-tab:hover{color:var(--text);}
+.tf-tab.active{background:var(--accent); color:#111; border-color:var(--accent);}
+.chart-meta{display:flex; gap:14px; align-items:center; font-size:12px; color:var(--dim);}
+.legend .lg{display:inline-block; margin:0 2px 0 8px;}
+.lg-fast{width:14px; height:3px; background:var(--fast); vertical-align:middle;}
+.lg-slow{width:14px; height:3px; background:var(--slow); vertical-align:middle;}
+.lg-buy{color:var(--up);} .lg-sell{color:var(--down);}
+
+/* chart */
+.chart-wrap{position:relative; background:#0d1117; border:1px solid var(--border); border-radius:6px;}
+#chart{display:block; width:100%; height:420px;}
+.chart-loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:14px; background:rgba(13,17,23,.7);}
+.chart-loading.hidden{display:none;}
+
+/* recent bars */
+.bars-head{margin:12px 0 6px; font-size:12px; color:var(--dim); font-weight:700;}
+.bars-scroll{max-height:220px; overflow-y:auto;}
+.bars-table{width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums;}
+.bars-table th{color:var(--dim); text-align:right; padding:4px 8px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--panel);}
+.bars-table th:first-child{text-align:left;}
+.bars-table td{padding:4px 8px; text-align:right; border-bottom:1px solid #1b212b;}
+.bars-table td:first-child{text-align:left; color:var(--dim);}
+
+/* side panels */
+.side{display:flex; flex-direction:column; gap:12px;}
+.pos-panel{transition:box-shadow .3s, border-color .3s;}
+.pos-panel.trade-flash-buy{border-color:var(--up); box-shadow:0 0 0 2px rgba(38,166,154,.45), 0 0 22px rgba(38,166,154,.25);}
+.pos-panel.trade-flash-sell{border-color:var(--down); box-shadow:0 0 0 2px rgba(239,83,80,.45), 0 0 22px rgba(239,83,80,.25);}
+.pos-status-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.status-pill{font-weight:800; font-size:13px; padding:4px 12px; border-radius:20px; transition:background .3s,color .3s;}
+.status-pill.long{background:rgba(38,166,154,.18); color:var(--up); border:1px solid var(--up);}
+.status-pill.flat{background:var(--panel2); color:var(--dim); border:1px solid var(--border);}
+.equity-label{font-size:11px; color:var(--dim);}
+.equity{font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.15;}
+.equity-chg{font-size:13px; margin-bottom:10px; font-variant-numeric:tabular-nums;}
+.pos-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.pos-cell{background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px;}
+.pos-k{font-size:11px; color:var(--dim);}
+.pos-v{font-size:16px; font-weight:700; font-variant-numeric:tabular-nums;}
+.strat-note{margin-top:10px; font-size:11px; color:var(--dim); line-height:1.6;}
+
+/* trade log */
+.trade-log{list-style:none; max-height:300px; overflow-y:auto;}
+.trade-log li{padding:7px 8px; border-bottom:1px solid #1b212b; font-size:12px; font-variant-numeric:tabular-nums; border-left:3px solid transparent;}
+.trade-log li.buy{border-left-color:var(--up);}
+.trade-log li.sell{border-left-color:var(--down);}
+.trade-log li.new-entry{animation:logIn 1.6s ease-out;}
+@keyframes logIn{0%{background:rgba(240,185,11,.28);}100%{background:transparent;}}
+.trade-log .t-side{font-weight:800;}
+.trade-log .t-time{color:var(--dim);}
+
+/* toasts */
+.toasts{position:fixed; top:14px; right:14px; z-index:50; display:flex; flex-direction:column; gap:8px; pointer-events:none;}
+.toast{background:var(--panel2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:8px; padding:10px 14px; min-width:250px; box-shadow:0 8px 24px rgba(0,0,0,.5); animation:toastIn .35s cubic-bezier(.2,.9,.3,1.2);}
+.toast.buy{border-left-color:var(--up);}
+.toast.sell{border-left-color:var(--down);}
+.toast .tt{font-weight:800; font-size:14px;}
+.toast .td{font-size:12px; color:var(--dim); margin-top:2px;}
+.toast.out{opacity:0; transform:translateX(20px); transition:all .4s;}
+@keyframes toastIn{from{opacity:0; transform:translateX(40px);}to{opacity:1; transform:none;}}
+
+.footer{padding:10px 16px 18px; font-size:11px; color:var(--dim); line-height:1.6;}
