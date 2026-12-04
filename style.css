@@ -39,8 +39,41 @@ body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino K
 .tick-val{font-size:17px; font-weight:700; font-variant-numeric:tabular-nums;}
 .tick-val.small{font-size:13px;}
 
+/* account tabs */
+.acct-tabs{display:flex; gap:10px; align-items:stretch; padding:12px 16px 0; flex-wrap:wrap;}
+.acct-tab{flex:1; min-width:250px; text-align:left; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--dim); cursor:pointer; transition:box-shadow .3s, border-color .3s, opacity .3s;}
+.acct-tab .acct-name{font-size:15px; font-weight:800; color:var(--text); margin-right:8px;}
+.acct-tab .acct-figures{display:flex; gap:16px; margin-top:4px; font-size:12px; font-variant-numeric:tabular-nums;}
+.acct-tab .acct-figures b{color:var(--text); font-size:14px;}
+.acct-tab.active{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent);}
+.acct-tab:not(.active){opacity:.62;}
+.acct-tab.holding-long{border-color:var(--up); box-shadow:0 0 0 2px rgba(38,166,154,.5), 0 0 18px rgba(38,166,154,.28);}
+.acct-tab.holding-short{border-color:var(--down); box-shadow:0 0 0 2px rgba(239,83,80,.5), 0 0 18px rgba(239,83,80,.28);}
+.acct-badge{font-size:12px; font-weight:800;}
+.acct-badge.long{color:var(--up);}
+.acct-badge.short{color:var(--down);}
+.lev-box{display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 12px;}
+.lev-label{font-size:12px; color:var(--dim); font-weight:700;}
+.lev-btns{display:flex; gap:4px;}
+.lev-btn{background:var(--panel2); color:var(--dim); border:1px solid var(--border); border-radius:5px; padding:5px 12px; font-size:13px; font-weight:700; cursor:pointer;}
+.lev-btn.active{background:var(--down); color:#fff; border-color:var(--down);}
+
+/* timeframe position overview */
+.tf-overview{padding:12px 16px 0;}
+.tf-overview-title{font-size:12px; color:var(--dim); font-weight:700; margin-bottom:6px;}
+.tf-chips{display:flex; gap:6px; flex-wrap:wrap;}
+.tf-chip{display:flex; flex-direction:column; align-items:flex-start; gap:1px; background:var(--panel); border:1px solid var(--border); border-radius:7px; padding:6px 10px; cursor:pointer; min-width:118px; transition:box-shadow .3s, border-color .3s, opacity .3s;}
+.tf-chip .chip-tf{font-size:13px; font-weight:800; color:var(--text);}
+.tf-chip .chip-pos{font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums;}
+.tf-chip.flat{opacity:.5;}
+.tf-chip.selected{outline:1px solid var(--accent);}
+.tf-chip.holding-long{border-color:var(--up); box-shadow:0 0 0 2px rgba(38,166,154,.55), 0 0 16px rgba(38,166,154,.3); opacity:1;}
+.tf-chip.holding-long .chip-pos{color:var(--up); font-weight:800;}
+.tf-chip.holding-short{border-color:var(--down); box-shadow:0 0 0 2px rgba(239,83,80,.55), 0 0 16px rgba(239,83,80,.3); opacity:1;}
+.tf-chip.holding-short .chip-pos{color:var(--down); font-weight:800;}
+
 /* layout */
-.layout{display:grid; grid-template-columns:1fr 340px; gap:12px; padding:12px 16px; align-items:start;}
+.layout{display:grid; grid-template-columns:1fr 360px; gap:12px; padding:12px 16px; align-items:start;}
 @media (max-width:900px){.layout{grid-template-columns:1fr;}}
 .panel{background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:12px;}
 .panel-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
@@ -48,14 +81,15 @@ body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino K
 
 /* timeframe tabs */
 .tf-tabs{display:flex; gap:4px; flex-wrap:wrap;}
-.tf-tab{background:var(--panel2); color:var(--dim); border:1px solid var(--border); border-radius:5px; padding:5px 11px; font-size:13px; cursor:pointer; font-weight:600;}
+.tf-tab{position:relative; background:var(--panel2); color:var(--dim); border:1px solid var(--border); border-radius:5px; padding:5px 11px; font-size:13px; cursor:pointer; font-weight:600;}
 .tf-tab:hover{color:var(--text);}
 .tf-tab.active{background:var(--accent); color:#111; border-color:var(--accent);}
+.tf-tab.has-pos::after{content:''; position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:var(--up); box-shadow:0 0 6px var(--up);}
 .chart-meta{display:flex; gap:14px; align-items:center; font-size:12px; color:var(--dim);}
 .legend .lg{display:inline-block; margin:0 2px 0 8px;}
 .lg-fast{width:14px; height:3px; background:var(--fast); vertical-align:middle;}
 .lg-slow{width:14px; height:3px; background:var(--slow); vertical-align:middle;}
-.lg-buy{color:var(--up);} .lg-sell{color:var(--down);}
+.lg-buy{color:var(--up);} .lg-sell{color:var(--down);} .lg-liq{color:var(--down); font-weight:800;}
 
 /* chart */
 .chart-wrap{position:relative; background:#0d1117; border:1px solid var(--border); border-radius:6px;}
@@ -75,15 +109,22 @@ body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino K
 /* side panels */
 .side{display:flex; flex-direction:column; gap:12px;}
 .pos-panel{transition:box-shadow .3s, border-color .3s;}
-.pos-panel.trade-flash-buy{border-color:var(--up); box-shadow:0 0 0 2px rgba(38,166,154,.45), 0 0 22px rgba(38,166,154,.25);}
-.pos-panel.trade-flash-sell{border-color:var(--down); box-shadow:0 0 0 2px rgba(239,83,80,.45), 0 0 22px rgba(239,83,80,.25);}
+.pos-panel.holding-long{border-color:var(--up); box-shadow:0 0 0 2px rgba(38,166,154,.45), 0 0 20px rgba(38,166,154,.22);}
+.pos-panel.holding-short{border-color:var(--down); box-shadow:0 0 0 2px rgba(239,83,80,.45), 0 0 20px rgba(239,83,80,.22);}
+.pos-panel.trade-flash-buy{border-color:var(--up); box-shadow:0 0 0 2px rgba(38,166,154,.6), 0 0 26px rgba(38,166,154,.35);}
+.pos-panel.trade-flash-sell{border-color:var(--down); box-shadow:0 0 0 2px rgba(239,83,80,.6), 0 0 26px rgba(239,83,80,.35);}
 .pos-status-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
 .status-pill{font-weight:800; font-size:13px; padding:4px 12px; border-radius:20px; transition:background .3s,color .3s;}
 .status-pill.long{background:rgba(38,166,154,.18); color:var(--up); border:1px solid var(--up);}
+.status-pill.short{background:rgba(239,83,80,.18); color:var(--down); border:1px solid var(--down);}
 .status-pill.flat{background:var(--panel2); color:var(--dim); border:1px solid var(--border);}
 .equity-label{font-size:11px; color:var(--dim);}
 .equity{font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.15;}
 .equity-chg{font-size:13px; margin-bottom:10px; font-variant-numeric:tabular-nums;}
+.money-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;}
+.money-cell{background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px;}
+.money-cell.cash{border-color:rgba(240,185,11,.55); background:rgba(240,185,11,.07);}
+.money-v{font-size:17px; font-weight:800; font-variant-numeric:tabular-nums;}
 .pos-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .pos-cell{background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px;}
 .pos-k{font-size:11px; color:var(--dim);}
@@ -95,6 +136,7 @@ body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino K
 .trade-log li{padding:7px 8px; border-bottom:1px solid #1b212b; font-size:12px; font-variant-numeric:tabular-nums; border-left:3px solid transparent;}
 .trade-log li.buy{border-left-color:var(--up);}
 .trade-log li.sell{border-left-color:var(--down);}
+.trade-log li.liq{border-left-color:var(--down); background:rgba(239,83,80,.12);}
 .trade-log li.new-entry{animation:logIn 1.6s ease-out;}
 @keyframes logIn{0%{background:rgba(240,185,11,.28);}100%{background:transparent;}}
 .trade-log .t-side{font-weight:800;}
@@ -105,6 +147,7 @@ body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino K
 .toast{background:var(--panel2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:8px; padding:10px 14px; min-width:250px; box-shadow:0 8px 24px rgba(0,0,0,.5); animation:toastIn .35s cubic-bezier(.2,.9,.3,1.2);}
 .toast.buy{border-left-color:var(--up);}
 .toast.sell{border-left-color:var(--down);}
+.toast.liq{border-left-color:var(--down); background:#2a1215;}
 .toast .tt{font-weight:800; font-size:14px;}
 .toast .td{font-size:12px; color:var(--dim); margin-top:2px;}
 .toast.out{opacity:0; transform:translateX(20px); transition:all .4s;}

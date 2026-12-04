@@ -49,13 +49,39 @@
   </div>
 </section>
 
+<nav class="acct-tabs" id="acctTabs">
+  <button class="acct-tab" id="acctTabSpot" data-acct="spot">
+    <span class="acct-name">現物ロング口座</span>
+    <span class="acct-badge" id="acctBadgeSpot"></span>
+    <span class="acct-figures"><span>評価額 <b id="acctEqSpot">¥100,000</b></span><span>現金 <b id="acctCashSpot">¥100,000</b></span></span>
+  </button>
+  <button class="acct-tab" id="acctTabMargin" data-acct="margin">
+    <span class="acct-name">信用・先物口座</span>
+    <span class="acct-badge" id="acctBadgeMargin"></span>
+    <span class="acct-figures"><span>評価額 <b id="acctEqMargin">¥100,000</b></span><span>現金 <b id="acctCashMargin">¥100,000</b></span></span>
+  </button>
+  <div class="lev-box" id="levBox">
+    <span class="lev-label">レバレッジ（信用）</span>
+    <div class="lev-btns" id="levBtns">
+      <button class="lev-btn" data-lev="1">1倍</button>
+      <button class="lev-btn active" data-lev="2">2倍</button>
+      <button class="lev-btn" data-lev="3">3倍</button>
+    </div>
+  </div>
+</nav>
+
+<section class="tf-overview">
+  <div class="tf-overview-title">足ごとのポジション <span class="dim">（表示中の口座 / 保有中だけ強調表示）</span></div>
+  <div class="tf-chips" id="tfChips"></div>
+</section>
+
 <main class="layout">
   <section class="panel chart-panel">
     <div class="panel-head">
       <div class="tf-tabs" id="tfTabs"></div>
       <div class="chart-meta">
         <span id="chartRange" class="dim"></span>
-        <span class="legend"><span class="lg lg-fast"></span>MA12 <span class="lg lg-slow"></span>MA48 <span class="lg lg-buy">▲</span>買い <span class="lg lg-sell">▼</span>売り</span>
+        <span class="legend" id="chartLegend"></span>
       </div>
     </div>
     <div class="chart-wrap">
@@ -73,7 +99,7 @@
 
   <aside class="side">
     <section class="panel pos-panel" id="posPanel">
-      <div class="panel-title">ペーパーポジション <span class="dim" id="posTf"></span></div>
+      <div class="panel-title"><span id="posAcctName">現物ロング口座</span> <span class="dim" id="posTf"></span></div>
       <div class="pos-status-row">
         <span id="posStatus" class="status-pill flat">ノーポジション</span>
         <span id="posSince" class="dim"></span>
@@ -81,15 +107,27 @@
       <div class="equity-label">評価額（合計）</div>
       <div id="equity" class="equity">¥100,000</div>
       <div id="equityChg" class="equity-chg">開始資金 ¥100,000</div>
+      <div class="money-row">
+        <div class="money-cell cash">
+          <div class="pos-k">現金（所持金）</div>
+          <div id="cashVal" class="money-v">¥100,000</div>
+        </div>
+        <div class="money-cell">
+          <div class="pos-k" id="posValLabel">BTC評価額</div>
+          <div id="btcVal" class="money-v">¥0</div>
+        </div>
+        <div class="money-cell">
+          <div class="pos-k">含み損益</div>
+          <div id="upnlVal" class="money-v">—</div>
+        </div>
+      </div>
       <div class="pos-grid">
-        <div class="pos-cell"><div class="pos-k">現金</div><div id="cashVal" class="pos-v">¥100,000</div></div>
-        <div class="pos-cell"><div class="pos-k">BTC評価額</div><div id="btcVal" class="pos-v">¥0</div></div>
-        <div class="pos-cell"><div class="pos-k">保有BTC</div><div id="btcAmt" class="pos-v">0.000000</div></div>
+        <div class="pos-cell"><div class="pos-k" id="amtLabel">保有BTC</div><div id="btcAmt" class="pos-v">0.000000</div></div>
         <div class="pos-cell"><div class="pos-k">建値</div><div id="entryVal" class="pos-v">—</div></div>
-        <div class="pos-cell"><div class="pos-k">含み損益</div><div id="upnlVal" class="pos-v">—</div></div>
+        <div class="pos-cell" id="marginCell"><div class="pos-k">証拠金 / ロスカット価格</div><div id="marginVal" class="pos-v">—</div></div>
         <div class="pos-cell"><div class="pos-k">実現損益</div><div id="rpnlVal" class="pos-v">¥0</div></div>
       </div>
-      <div class="strat-note">戦略: MAクロス（MA12 / MA48）・全額売買・手数料 0.12%/回（シミュレーション）<br>表示中の足の確定足で判定します。</div>
+      <div class="strat-note" id="stratNote"></div>
     </section>
 
     <section class="panel log-panel">
@@ -100,7 +138,7 @@
 </main>
 
 <footer class="footer">
-  このページは表示専用のプレビューです。価格は bitbank 公開API からブラウザが直接取得しています（ポーリングはページを開いている間だけ）。売買はすべて架空のペーパーシミュレーションで、実際の注文・実資金の移動は一切ありません。
+  このページは表示専用のプレビューです。価格は bitbank 公開API からブラウザが直接取得しています（ポーリングはページを開いている間だけ）。売買はすべて架空のペーパーシミュレーションで、実際の注文・実資金の移動は一切ありません。信用・先物口座のロスカットは「証拠金が尽きたら元本全損・借金なし」のモデルです。
 </footer>
 
 <div id="toasts" class="toasts"></div>
