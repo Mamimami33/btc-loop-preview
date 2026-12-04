@@ -125,11 +125,25 @@ body{background:var(--bg); color:var(--text); font-family:"Segoe UI","Hiragino K
 .money-cell{background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px;}
 .money-cell.cash{border-color:rgba(240,185,11,.55); background:rgba(240,185,11,.07);}
 .money-v{font-size:17px; font-weight:800; font-variant-numeric:tabular-nums;}
+/* position flow: 元手 → 数量 → 評価額 → 損益 */
+.flow-row{display:flex; align-items:stretch; gap:6px; margin-bottom:8px;}
+.flow-cell{flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px; min-width:0;}
+.flow-v{font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.flow-arrow{align-self:center; color:var(--accent); font-weight:800; font-size:15px;}
 .pos-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .pos-cell{background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:8px 10px;}
 .pos-k{font-size:11px; color:var(--dim);}
 .pos-v{font-size:16px; font-weight:700; font-variant-numeric:tabular-nums;}
 .strat-note{margin-top:10px; font-size:11px; color:var(--dim); line-height:1.6;}
+
+/* simulation records: subdued, collapsed by default */
+.log-panel.subdued{opacity:.72;}
+.log-panel summary.panel-title{margin-bottom:0; cursor:pointer; font-size:12px; color:var(--dim); list-style:none;}
+.log-panel summary.panel-title::-webkit-details-marker{display:none;}
+.log-panel summary.panel-title::before{content:'▸ ';}
+.log-panel[open ]{opacity:1;}
+.log-panel[open ] summary.panel-title{margin-bottom:10px; color:var(--text);}
+.log-panel[open ] summary.panel-title::before{content:'▾ ';}
 
 /* trade log */
 .trade-log{list-style:none; max-height:300px; overflow-y:auto;}

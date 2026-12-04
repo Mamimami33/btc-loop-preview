@@ -135,16 +135,16 @@ function runSpotSim(candles){
            side: btc > 0 ? 'long' : null, pos: null };
 }
 function spotFigures(sim, last){
-  if (!sim || !last) return { equity: START_CASH, cash: START_CASH, posVal: 0, upnl: null, upnlPct: null };
+  if (!sim || !last) return { equity: START_CASH, cash: START_CASH, posVal: 0, upnl: null, upnlPct: null, cost: null, qty: 0 };
   const holding = sim.btc > 0;
   const posVal = holding ? sim.btc * last * (1 - FEE) : 0;
   const equity = holding ? posVal : sim.cash;
-  let upnl = null, upnlPct = null;
+  let upnl = null, upnlPct = null, cost = null;
   if (holding){
-    const cost = sim.btc * sim.entryPrice / (1 - FEE);
+    cost = sim.btc * sim.entryPrice / (1 - FEE);
     upnl = posVal - cost; upnlPct = upnl / cost * 100;
   }
-  return { equity, cash: sim.cash, posVal, upnl, upnlPct };
+  return { equity, cash: sim.cash, posVal, upnl, upnlPct, cost, qty: sim.btc };
 }
 
 /* 信用・先物: 両方向。証拠金=残高全額、想定元本=証拠金×レバレッジ。
@@ -198,14 +198,15 @@ function runMarginSim(candles, lev){
            side: pos ? pos.side : null };
 }
 function marginFigures(sim, last){
-  if (!sim || !last) return { equity: START_CASH, cash: START_CASH, posVal: 0, upnl: null, upnlPct: null };
-  if (!sim.pos) return { equity: sim.bal, cash: sim.bal, posVal: 0, upnl: null, upnlPct: null };
+  if (!sim || !last) return { equity: START_CASH, cash: START_CASH, posVal: 0, upnl: null, upnlPct: null, cost: null, qty: 0 };
+  if (!sim.pos) return { equity: sim.bal, cash: sim.bal, posVal: 0, upnl: null, upnlPct: null, cost: null, qty: 0 };
   const pos = sim.pos;
   const pnl = pos.side === 'long' ? pos.notional * (last - pos.entryPrice) / pos.entryPrice
                                   : pos.notional * (pos.entryPrice - last) / pos.entryPrice;
   let eq = pos.margin - pos.openFee + pnl - pos.notional * FEE;
   if (eq < 0) eq = 0;
-  return { equity: eq, cash: 0, posVal: eq, upnl: eq - pos.margin, upnlPct: (eq - pos.margin) / pos.margin * 100 };
+  return { equity: eq, cash: 0, posVal: eq, upnl: eq - pos.margin, upnlPct: (eq - pos.margin) / pos.margin * 100,
+           cost: pos.margin, qty: pos.notional / pos.entryPrice };
 }
 function runSim(acct, candles){
   return acct === 'spot' ? runSpotSim(candles) : runMarginSim(candles, state.lev);
@@ -317,6 +318,8 @@ function paintNumbers(){
   $('equity').textContent = fmtJPY(state.disp.equity);
   $('cashVal').textContent = fmtJPY(state.disp.cash);
   $('btcVal').textContent = fmtJPY(state.disp.btcVal);
+  // フロー行の「いまの評価額」も数値アニメーションに追随（保有中はポジション評価額、待機中は評価額＝現金）
+  $('flowNow').textContent = fmtJPY(state.disp.btcVal > 0 ? state.disp.btcVal : state.disp.equity);
 }
 function renderPosition(animate){
   const sim = state.sim, last = lastPrice();
@@ -347,6 +350,21 @@ function renderPosition(animate){
     $('btcAmt').textContent = sim.pos ? fmtJPY(sim.pos.notional) + ' / ' + state.lev + '倍' : '—';
     $('marginCell').style.display = '';
     $('marginVal').textContent = sim.pos ? fmtJPY(sim.pos.margin) + ' / ' + fmtJPY(sim.pos.liqPrice) : '—';
+  }
+  // フロー行: 元手（円）→ 買った数量（BTC）→ いまの評価額（円）→ 損益（円・%）
+  $('flowCostLabel').textContent = state.acct === 'spot' ? '元手（入れた金額）' : '元手（証拠金）';
+  $('flowQtyLabel').textContent = state.acct === 'spot' ? '買った数量' : (sim.side === 'short' ? '売った数量' : '買った数量');
+  const fp = $('flowPnl');
+  if (sim.side && fig.cost !== null){
+    $('flowCost').textContent = fmtJPY(fig.cost);
+    $('flowQty').textContent = fig.qty.toFixed(6) + ' BTC';
+    fp.textContent = fmtJPY(fig.upnl) + '（' + fmtPct(fig.upnlPct) + '）';
+    fp.className = 'flow-v ' + (fig.upnl >= 0 ? 'up' : 'down');
+  } else {
+    $('flowCost').textContent = '—（待機中）';
+    $('flowQty').textContent = '0.000000 BTC';
+    fp.textContent = '—';
+    fp.className = 'flow-v';
   }
   $('posAcctName').textContent = acctName(state.acct);
   $('posSince').textContent = sim.side && sim.entryTs ? fmtTime(sim.entryTs) + ' から保有' : '';

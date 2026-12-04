@@ -121,19 +121,40 @@
           <div id="upnlVal" class="money-v">—</div>
         </div>
       </div>
+      <div class="flow-row" id="flowRow">
+        <div class="flow-cell">
+          <div class="pos-k" id="flowCostLabel">元手（入れた金額）</div>
+          <div id="flowCost" class="flow-v">—</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-cell">
+          <div class="pos-k" id="flowQtyLabel">買った数量</div>
+          <div id="flowQty" class="flow-v">—</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-cell">
+          <div class="pos-k">いまの評価額</div>
+          <div id="flowNow" class="flow-v">¥100,000</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-cell">
+          <div class="pos-k">損益</div>
+          <div id="flowPnl" class="flow-v">—</div>
+        </div>
+      </div>
       <div class="pos-grid">
         <div class="pos-cell"><div class="pos-k" id="amtLabel">保有BTC</div><div id="btcAmt" class="pos-v">0.000000</div></div>
         <div class="pos-cell"><div class="pos-k">建値</div><div id="entryVal" class="pos-v">—</div></div>
         <div class="pos-cell" id="marginCell"><div class="pos-k">証拠金 / ロスカット価格</div><div id="marginVal" class="pos-v">—</div></div>
         <div class="pos-cell"><div class="pos-k">実現損益</div><div id="rpnlVal" class="pos-v">¥0</div></div>
       </div>
-      <div class="strat-note" id="stratNote"></div>
     </section>
 
-    <section class="panel log-panel">
-      <div class="panel-title">売買ログ <span class="dim">（シミュレーション）</span></div>
+    <details class="panel log-panel subdued">
+      <summary class="panel-title">シミュレーションの記録・戦略メモ <span class="dim">（参考）</span></summary>
       <ul id="tradeLog" class="trade-log"><li class="dim">まだ売買はありません</li></ul>
-    </section>
+      <div class="strat-note" id="stratNote"></div>
+    </details>
   </aside>
 </main>
 
